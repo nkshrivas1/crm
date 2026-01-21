@@ -1,8 +1,12 @@
 package com.crm.employee.model;
 
 import com.crm.employee.enums.ProjectStatus;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "projects")
@@ -24,4 +28,8 @@ public class Project {
     @ManyToOne
     @JoinColumn(name = "manager_id")
     private Employee manager;
+
+    @ManyToMany(mappedBy = "projects")
+    @JsonIgnore
+    private Set<Employee> teamMembers = new HashSet<>();
 }

@@ -16,7 +16,7 @@ public class EmployeeCreateDto {
     private String phone;
     private String designation;
     private EmployeeStatus status;
-    private LocalDate joiningDate;
+    private String joiningDate;
     private BigDecimal salary;
     private String username;
     private String password;

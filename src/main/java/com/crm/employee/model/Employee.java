@@ -7,7 +7,9 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "employees")
@@ -50,4 +52,13 @@ public class Employee {
     @ManyToOne
     @JoinColumn(name = "department_id")
     private Department department;
+
+    @ManyToMany
+    @JoinTable(
+            name = "employees_projects",
+            joinColumns = @JoinColumn(name="employee_id"),
+            inverseJoinColumns =  @JoinColumn(name="project_id")
+    )
+    private Set<Project> projects = new HashSet<>();
+
 }
