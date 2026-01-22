@@ -30,7 +30,6 @@ public class UserController {
     @GetMapping("admin")
     public ResponseEntity<String> login(){
         System.out.println("login done");
-
         return ResponseEntity.ok( "login successfully");
     }
     @PostMapping("admin/register")
