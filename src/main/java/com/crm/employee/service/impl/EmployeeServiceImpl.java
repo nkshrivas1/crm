@@ -2,15 +2,20 @@ package com.crm.employee.service.impl;
 
 import com.crm.employee.DTOs.EmployeeCreateDto;
 import com.crm.employee.model.Employee;
+import com.crm.employee.model.Project;
 import com.crm.employee.model.User;
 import com.crm.employee.repository.EmployeeRepository;
+import com.crm.employee.repository.ProjectRepository;
 import com.crm.employee.repository.UserRepository;
 import com.crm.employee.service.EmployeeService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class EmployeeServiceImpl implements EmployeeService {
@@ -18,6 +23,8 @@ public class EmployeeServiceImpl implements EmployeeService {
     private EmployeeRepository employeeRepository;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private ProjectRepository projectRepository;
     @Autowired
     private PasswordEncoder passwordEncoder;
     @Override
@@ -42,5 +49,25 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setUser(user);
 
         return employeeRepository.save(employee);
+    }
+
+    @Override
+    public ResponseEntity<List<Employee>> getAllEmployees() {
+        return new ResponseEntity(employeeRepository.findAll(), HttpStatus.OK);
+    }
+
+    @Override
+    public void assignProject(long projectId, long employeeId, boolean isManager) {
+        Project project = projectRepository.findById(projectId).orElseThrow(()->
+                new RuntimeException("Project not found."));
+         Employee employee= employeeRepository.findById(employeeId).orElseThrow(()->
+                new RuntimeException("Employee not found."));
+         employee.getProjects().add(project);
+
+         if(isManager){
+             project.setManager(employee);
+         }
+         employeeRepository.save(employee);
+
     }
 }

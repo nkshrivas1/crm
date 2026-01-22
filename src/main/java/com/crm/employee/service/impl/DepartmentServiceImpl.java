@@ -1,0 +1,55 @@
+package com.crm.employee.service.impl;
+
+import com.crm.employee.DTOs.EmployeeCreateDto;
+import com.crm.employee.model.Employee;
+import com.crm.employee.model.User;
+import com.crm.employee.repository.EmployeeRepository;
+import com.crm.employee.repository.UserRepository;
+import com.crm.employee.service.DepartmentService;
+import com.crm.employee.service.EmployeeService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Service
+public class DepartmentServiceImpl implements DepartmentService {
+    @Autowired
+    private EmployeeRepository employeeRepository;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+    @Override
+    public Employee createEmployee(EmployeeCreateDto employeeDetails) {
+        if(employeeRepository.existsByEmail(employeeDetails.getEmail())){
+            throw new RuntimeException("Email already exists");
+        }
+        User user = new User();
+        user.setUsername(employeeDetails.getUsername());
+        user.setPassword(passwordEncoder.encode(employeeDetails.getPassword()));
+        user.setRole("EMPLOYEE");
+        userRepository.save(user);
+
+        Employee employee = new Employee();
+        employee.setName(employeeDetails.getName());
+        employee.setEmail(employeeDetails.getEmail());
+        employee.setPhone(employeeDetails.getPhone());
+        employee.setStatus(employeeDetails.getStatus());
+        employee.setDesignation(employeeDetails.getDesignation());
+        employee.setSalary(employeeDetails.getSalary());
+        employee.setJoiningDate(LocalDate.parse(employeeDetails.getJoiningDate()));
+        employee.setUser(user);
+
+        return employeeRepository.save(employee);
+    }
+
+    @Override
+    public ResponseEntity<List<Employee>> getAllEmployees() {
+        return new ResponseEntity(employeeRepository.findAll(), HttpStatus.OK);
+    }
+}
